@@ -1,0 +1,33 @@
+# Function Verification Register — Phase 02 (2026-12-16)
+
+**Counting rule:** one listed function/module endpoint/RPC = one audit item. Verified working means a current execution test was run in this phase; source inspection or prior release notes do not qualify. No authenticated/live writes were performed. Status counts across 24 entries: **0 VERIFIED WORKING in this phase; 16 IMPLEMENTED BUT UNTESTED; 6 PARTIALLY IMPLEMENTED; 1 BROKEN; 1 BLOCKED; 0 MISSING confirmed**. This inventory does not imply completion percentage.
+
+| ID | Module / function | Source | Backend/dependency | Role | Actual evidence | Status / severity | Next / owner |
+|---|---|---|---|---|---|---|---|
+| F01 | Customer menu/catalogue/cart | `index.html`, `menu.js`, `customer-app.js` | catalogue tables | anon/customer | UI/scripts present; no browser/live test | IMPLEMENTED BUT UNTESTED / P2 | browser flows; Arena |
+| F02 | Customer OTP/password auth | `email-auth.js` | Supabase Auth/profile | customer | flow present; configured URL/allowlist mismatch; UI expects 6 digits vs Auth 8 | PARTIALLY IMPLEMENTED / P0 | hosted auth correction; owner/ChatGPT |
+| F03 | Checkout/idempotency | `customer-app.js`, `realtime.js` | `baduma_place_order` | customer | static assertions pass; unique request ID; no live execution | IMPLEMENTED BUT UNTESTED / P1 | isolated synthetic checkout; Arena/Codex |
+| F04 | Order status/history | customer scripts | orders/items + RLS | customer | ownership predicate reported; no identity test | IMPLEMENTED BUT UNTESTED / P1 | role isolation test; Codex |
+| F05 | Staff provisioning | `admin-modules.js`, `backend/staff-admin.ts` | `baduma-staff-admin` | admin/manager | active JWT function, local source; no live request | IMPLEMENTED BUT UNTESTED / P1 | role boundary/partial failure test; Codex |
+| F06 | Permission resolution | SQL/realtime | `baduma_me`, role/permission funcs | staff | Functions/policies exist; no JWT matrix test | IMPLEMENTED BUT UNTESTED / P0 | direct negative tests; Codex |
+| F07 | Product CRUD | `admin-modules.js` | products/variants/RPC | products.manage | UI and RLS source; no live write | IMPLEMENTED BUT UNTESTED / P2 | fixture test; Arena |
+| F08 | Promotions | admin/realtime | promotions/place-order | manager/customer | schema/policy only | IMPLEMENTED BUT UNTESTED / P2 | pricing boundaries; Arena |
+| F09 | Expense/report | admin modules | expenses/report RPC | expense permissions/admin | policy exists; no test | IMPLEMENTED BUT UNTESTED / P1 | negative access tests; Codex |
+| F10 | Order status transitions | operations/realtime | dispatch RPC | orders.manage | wrapper and transition graph source; not executed | IMPLEMENTED BUT UNTESTED / P1 | legal/illegal transition tests; Codex |
+| F11 | Mandatory rejection reason | operations | dispatch/private function | manager | enforcement not established | PARTIALLY IMPLEMENTED / P1 | inspect/test reason required; Codex |
+| F12 | Alerts/audio | alerts.js | notifications/Realtime/browser | staff | source only | IMPLEMENTED BUT UNTESTED / P2 | device notification test; Arena |
+| F13 | Realtime subscriptions | realtime.js | publication/service | customer/staff | 13 tables published; DB/replication health false | PARTIALLY IMPLEMENTED / P0 | diagnose on staging; Codex |
+| F14 | POS start/float | SQL/RPC | `baduma_pos_start_shift` | pos.use | source enforces nonnegative cash but accepts zero | PARTIALLY IMPLEMENTED / P1 | owner decides positive float; Codex |
+| F15 | POS tabs/revisions | operations | `baduma_pos_tabs` RPC | pos.use | revision UUID/schema checks; no concurrency test | IMPLEMENTED BUT UNTESTED / P1 | race test; Codex |
+| F16 | POS checkout/payment/receipt | operations | `baduma_pos_close`/receipt | pos.use | SQL validates payment, cash, revision, idempotency; unexecuted | IMPLEMENTED BUT UNTESTED / P1 | staging multi-client test; Codex |
+| F17 | POS shift close/count | SQL | `baduma_pos_end_shift` | pos.use | 13 denominations validated and expected cash computed in source | IMPLEMENTED BUT UNTESTED / P1 | denomination boundary test; Codex |
+| F18 | POS financial report | SQL | `baduma_pos_admin_report` | admin | source checks admin; unexecuted | IMPLEMENTED BUT UNTESTED / P1 | unauthorized call test; Codex |
+| F19 | Kitchen queue/assignment | operations/realtime | generic orders; no kitchen table | kitchen role unclear | no distinct queue/department confirmed | PARTIALLY IMPLEMENTED / P1 | owner workflow definition; Codex |
+| F20 | Driver shift/GPS/progress | operations/realtime | shifts/locations/RPC | rider | DB structures/policies; not activated/tested | PARTIALLY IMPLEMENTED / P1 | consent/expiry tests synthetic only; Codex |
+| F21 | Route quote Edge Function | deployed `baduma-delivery-route` | OSRM, settings | authenticated user | bundled source validates JWT/coords, 7s timeout, max 100km, server fee; uninvoked | IMPLEMENTED BUT UNTESTED / P1 | safe staging quote test; Arena/Codex |
+| F22 | Delivery completion/settlement | SQL/operations | `baduma_driver_complete` | assigned rider | body checks rider, shift, assignment, arrival, method; unexecuted | IMPLEMENTED BUT UNTESTED / P1 | synthetic COD/transfer flow; Codex |
+| F23 | Admin UI test/build artifact | `backend/check-admin-ui.cjs` | expects `dist/admin-modules.js`, `dist/realtime.js` | developer | command fails `ENOENT` for `dist/admin-modules.js`; current source modules exist at root | BROKEN / P1 | align harness with root source or documented build; Arena |
+| F24 | Hosted production hosting/deployment | external | Cloudflare | release operator | Token unavailable; no Worker or deployed version verified | BLOCKED / P0 | secure Cloudflare read-only credential; ChatGPT/owner |
+
+## SQL function inventory returned by Supabase (32 public names)
+`baduma_active_riders`, `baduma_admin`, `baduma_begin_order`, `baduma_confirm_delivery_distance`, `baduma_customer_directory`, `baduma_deliver`, `baduma_dispatch_order`, `baduma_driver_complete`, `baduma_driver_confirm_transfer`, `baduma_driver_progress`, `baduma_driver_shift`, `baduma_handover`, `baduma_has_permission`, `baduma_me`, `baduma_operations_report`, `baduma_pay_salary`, `baduma_place_order`, `baduma_pos_add_table`, `baduma_pos_admin_report`, `baduma_pos_close`, `baduma_pos_end_shift`, `baduma_pos_receipt`, `baduma_pos_receive_delivery`, `baduma_pos_save_tab`, `baduma_pos_start_shift`, `baduma_pos_workspace`, `baduma_record_change`, `baduma_register_customer`, `baduma_save_payroll`, `baduma_save_product`, `baduma_save_product_details`, `baduma_staff_role`. The available query provided signatures/results/security-definer flags, not every function body; sensitive tests remain outstanding.
