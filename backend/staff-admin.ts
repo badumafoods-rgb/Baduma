@@ -1,13 +1,24 @@
 // Passwords and the service-role key never enter client bundles or database audit rows.
-const PERMISSIONS = ['orders.view','orders.manage','pos.use','products.manage','promotions.manage','expenses.view','expenses.manage','cash.handover','users.manage','delivery.use'];
+const PERMISSIONS = ['orders.view','orders.manage','pos.use','products.manage','promotions.manage','expenses.view','expenses.manage','cash.handover','users.manage','delivery.use','kitchen.use'];
 const ROLES = ['manager','rider','cashier','employee'];
-const ORIGIN = 'https://baduma-ordering-preview.spiffybard257.chatgpt.site';
-const headers = {'Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS','Content-Type':'application/json','Cache-Control':'no-store'};
-const reply=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers});
+function allowedOrigin(value:string|undefined){
+ if(!value)return null;
+ try{
+  const url=new URL(value);
+  const local=['localhost','127.0.0.1','[::1]'].includes(url.hostname);
+  return url.origin===value&&(url.protocol==='https:'||(url.protocol==='http:'&&local))?value:null;
+ }catch{return null;}
+}
+const origin = allowedOrigin(Deno.env.get('BADUMA_ALLOWED_ORIGIN'));
+const headers = {'Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS','Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin'};
+const reply=(data:unknown,status=200)=>new Response(JSON.stringify(data),{
+  status,headers:origin?{...headers,'Access-Control-Allow-Origin':origin}:headers
+});
 Deno.serve(async(req:Request)=>{
- if(req.method==='OPTIONS')return new Response('ok',{headers});
+ if(!origin)return reply({error:'Staff service origin is not configured'},503);
+ if(req.headers.get('origin')&&req.headers.get('origin')!==origin)return reply({error:'Origin denied'},403);
+ if(req.method==='OPTIONS')return new Response(null,{status:204,headers:{...headers,'Access-Control-Allow-Origin':origin}});
  if(req.method!=='POST')return reply({error:'Use POST'},405);
- if(req.headers.get('origin')&&req.headers.get('origin')!==ORIGIN)return reply({error:'Origin denied'},403);
  const url=Deno.env.get('SUPABASE_URL')!,anon=Deno.env.get('SUPABASE_ANON_KEY')!,service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
  const bearer=req.headers.get('Authorization');
  if(!bearer?.startsWith('Bearer '))return reply({error:'Sign in first'},401);
@@ -18,7 +29,9 @@ Deno.serve(async(req:Request)=>{
   return data;
  }
  try{
-  const who=await api('/auth/v1/user',null,'GET',true);
+  let who;
+  try{who=await api('/auth/v1/user',null,'GET',true);}
+  catch{return reply({error:'Invalid session'},401);}
   if(!who?.id)return reply({error:'Invalid session'},401);
   const me=await api('/rest/v1/rpc/baduma_me',{},'POST',true);
   const master=me.role==='admin';
