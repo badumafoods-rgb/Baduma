@@ -1,5 +1,8 @@
 # Agent coordination — BADUMA Sprint 01
 
+## Sprint 03 update — 2026-12-16
+Arena's verified edits are limited to customer menu/cart behavior and its synthetic VM regression test (`menu.js`, `menu.css`, `backend/check-customer-ui.cjs`). No Admin, POS, database, RPC, auth configuration, financial logic, or live service changes were made. Existing Codex assignments remain unchanged, especially `backend/realtime.sql`, `backend/admin-permissions.sql`, POS sale RPC integration/shift authorization, order rejection reason persistence, pickup representation, realtime architecture, and isolated beta configuration. Do not test against the hard-coded live Supabase client. See `SPRINT_03_VALIDATION.md`; full sprint validation remains incomplete.
+
 Updated 2026-12-16. Scope: Arena branch `arena/9bc4be5f-baduma`; no merge/deploy.
 
 | Workstream | Assigned | Files | Dependencies | Status |

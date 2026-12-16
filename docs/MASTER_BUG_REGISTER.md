@@ -33,6 +33,9 @@ Updated: 2026-12-16. Tracks evidence from Phase 01/02 audit and Sprint 01. “Co
 | BAD-HOST-001 | Untested production state | Active production and staging versions/domains unknown | Cloudflare inaccessible, preview URL is only repository documentation | High | Owner/ChatGPT | Blocked on secure Cloudflare access |
 | BAD-BETA-001 | Confirmed beta isolation blocker | Frontend is pinned to live Supabase project by source | `realtime.js` calls `createClient` with production project URL and public key literal; customer/admin screens would use that DB unless deliberately stubbed or configured otherwise | Critical | Owner/Codex (isolated backend/config contract), Arena (frontend config after approval) | Open; do not deploy beta or connect demo users to production data |
 
+## Sprint 03 updates (partial)
+`BAD-CUST-001` now includes confirmed frontend reliability gaps: cart was not persisted across refresh, checkout relied on asynchronous React state to suppress duplicate submissions, and menu ignored the product HTTPS image path without an accessible image-error fallback. Customer-only UI fixes and synthetic regressions are described in `FRONTEND_DEFECT_REGISTER.md` and `SPRINT_03_VALIDATION.md`. Browser acceptance is not performed. Backend dependencies and all other findings remain open; this Sprint 03 pass is incomplete.
+
 ## Sprint 01 evidence policy
 Do not promote an item to “verified working” solely because source or an SQL function exists. Record new tests in this table with exact command and result. Production policy findings remain assigned to Codex and are not to be edited by Arena in this sprint. No real customer data or credentials should be recorded here.
 

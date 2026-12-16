@@ -1,4 +1,7 @@
-# UI/UX adjustment plan (audit only)
+# UI/UX adjustment plan
+
+## Sprint 03 update (partial, 2026-12-16)
+Preserve original BADUMA artwork and existing premium olive/dark-green design. Customer menu now prefers an HTTPS catalogue photo and reveals an accessible “Photo unavailable” fallback on load error. Customer cart survives refresh without persisting prices; rapid repeat checkout submissions are synchronously suppressed. These changes have mocked regression coverage. This does not constitute browser/responsive acceptance. Remaining screen adjustments are unimplemented or pending inspection; see Sprint 03 validation and defect register.
 
 **Brand constraint:** retain current BADUMA olive/dark-green direction, existing artwork and premium food imagery. No redesign performed. Screenshots were not captured; no browser runtime/screenshots were available in this phase.
 

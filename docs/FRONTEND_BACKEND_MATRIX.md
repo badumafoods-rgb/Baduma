@@ -1,5 +1,8 @@
 # Frontend/backend integration matrix — Phase 02
 
+## Sprint 03 frontend notes (partial, 2026-12-16)
+Customer cart persistence is frontend-only and reprices from the current catalogue; no endpoint/schema contract changes. Duplicate-submit suppression is local UI protection, not backend idempotency. Product photo display accepts HTTPS `image_path`; no upload/storage contract added. POS sale, rejection reason persistence, pickup, beta isolation, Auth/realtime and other backend-dependent items remain as previously assigned; no contracts changed. Regression `node backend/check-customer-ui.cjs` uses synthetic catalogue data and no backend calls. Browser testing not run.
+
 “Source-linked” means a code path is visible; “not verified” means no current live request/test was executed. Endpoint names are exact where known from source or catalog.
 
 | Feature / UI action | Frontend handler/source | Backend endpoint / RPC | Tables | Auth/permission | Expected / actual status |
