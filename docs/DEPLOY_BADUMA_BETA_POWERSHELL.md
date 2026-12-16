@@ -65,11 +65,27 @@ if ($Config.environment -ne 'beta' -or $Config.siteOrigin -ne $ExpectedOrigin -o
   throw 'Beta config target mismatch; expected only the isolated project and Pages origin.'
 }
 
-# Use npx.cmd, not npx: PowerShell may block the npx.ps1 shim under execution policy.
-# This deploys only to the existing Cloudflare Pages project; Wrangler authentication is required.
-npx.cmd --yes wrangler pages deploy $Stage --project-name $Pages --branch beta
+# Avoid Wrangler's broad 31-permission interactive OAuth grant. Create a scoped Cloudflare API token
+# for the existing account with only the Pages deployment permissions required by Wrangler
+# (Cloudflare Pages: Edit; add only the minimum account-read permission if Wrangler requires it).
+# Get the account ID from the Cloudflare dashboard; do not use a global API key.
+$AccountId = Read-Host 'Existing Cloudflare account ID for baduma-beta'
+if ($AccountId -notmatch '^[a-f0-9]{32}$') { throw 'Invalid Cloudflare account ID.' }
+$SecureToken = Read-Host 'Scoped Cloudflare API token' -AsSecureString
+$TokenPtr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($SecureToken)
+try { $env:CLOUDFLARE_API_TOKEN = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($TokenPtr) }
+finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($TokenPtr); Remove-Variable SecureToken,TokenPtr }
+$env:CLOUDFLARE_ACCOUNT_ID = $AccountId
+try {
+  # Use npx.cmd, not npx: PowerShell may block the npx.ps1 shim under execution policy.
+  npx.cmd --yes wrangler pages deploy $Stage --project-name $Pages --branch beta
+  if ($LASTEXITCODE -ne 0) { throw "Wrangler deploy failed: $LASTEXITCODE" }
+} finally {
+  Remove-Item Env:CLOUDFLARE_API_TOKEN -ErrorAction SilentlyContinue
+  Remove-Item Env:CLOUDFLARE_ACCOUNT_ID -ErrorAction SilentlyContinue
+}
 ```
 
-Do not run `node backend/scripts/check-hosted-beta.cjs` as a build step: it performs live hosted checks and requires protected synthetic account credentials. Run it separately only after the operator has supplied the isolated beta URL, publishable key, and synthetic test account through the approved secret mechanism; do not echo them.
+If Wrangler opens the interactive OAuth permission screen, cancel it; do not grant the broad Developer Platform/account/DNS permission set for this Pages-only operation. Use a scoped API token through the secure prompt above. Do not run `node backend/scripts/check-hosted-beta.cjs` as a build step: it performs live hosted checks and requires protected synthetic account credentials. Run it separately only after the operator has supplied the isolated beta URL, publishable key, and synthetic test account through the approved secret mechanism; do not echo them.
 
 Run the hosted smoke runner only with beta URL and anon key supplied as environment variables by the operator; do not echo them. Verify the deployed hostname and intended Supabase host in browser network tools before enabling staff use. The owner separately completes Namecheap DNS and custom-domain attachment for `https://baduma.ceyteq.online`; do not change DNS in this runbook. Keep test SMTP, synthetic records and isolated rollback bundle. Edge Function deployment/origin secrets are operator-managed and must not be copied into browser configuration.
