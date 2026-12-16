@@ -7,6 +7,7 @@ const localStorage={getItem:key=>storage.has(key)?storage.get(key):null,setItem:
 class MockFormData{constructor(){this.values={name:'Demo User',phone:'0712345678',address:'123 Test Street',table:'',km:'1'};}get(key){return this.values[key]??null;}}
 const context={window,location:{hash:''},document:{addEventListener(){},removeEventListener(){}},URLSearchParams,localStorage,FormData:MockFormData,console};
 vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../menu.js'),'utf8'),context,{filename:'menu.js'});
+const menuSource=fs.readFileSync(path.join(__dirname,'../menu.js'),'utf8'),customerSource=fs.readFileSync(path.join(__dirname,'../customer-app.js'),'utf8');assert.match(menuSource,/baduma-favourites-v1/);assert.match(menuSource,/baduma-recent-v1/);assert.match(menuSource,/row\.product_id[\s\S]*row\.variant_label[\s\S]*v\.price_lkr/,'Reorder matches current product and variant prices, not historical amounts');assert.match(customerSource,/baduma-pending-reorder-v1/,'Order history stages a reorder until menu mount');
 const products=[
  {id:'kottu',name:'Chicken Kottu',category_id:'kottu',description:'Spicy flatbread',available:true,prep_minutes:15,image_path:'https://images.example.test/kottu.webp',product_variants:[{label:'Regular',price_lkr:850},{label:'Large',price_lkr:1200}],addon_options:[{name:'Cheese',price_lkr:150}]},
  {id:'rice',name:'Fried Rice',category_id:'rice',available:true,prep_minutes:12,product_variants:[{label:'Regular',price_lkr:700}],addon_options:[]}

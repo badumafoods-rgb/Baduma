@@ -30,3 +30,4 @@
 /* Status uses a text label first; colors reinforce but never replace meaning. */
 .bc-status{display:inline-flex;align-items:center;min-height:36px;font-weight:800;border:1px solid transparent}.bc-status-new{background:#fff2c7;color:#4a3900;border-color:#c29c6c55}.bc-status-accepted,.bc-status-preparing{background:#e3ecdf;color:#164734;border-color:#16473435}.bc-status-ready{background:#e5ead2;color:#303a15;border-color:#7a805255}.bc-status-out_for_delivery{background:#e5eff0;color:#19414b;border-color:#19414b45}.bc-status-delivered_pending_handover,.bc-status-closed{background:#dfeee2;color:#174c2c;border-color:#4caf5066}.bc-status-rejected,.bc-status-cancelled{background:#f5e2dc;color:#6c241c;border-color:#a83f3655}
 .bc-bottom{bottom:max(12px,env(safe-area-inset-bottom))}
+.nm-favourite-toggle:focus-visible{outline:3px solid var(--bd-kraft);outline-offset:3px}.nm-favourite-toggle:active{transform:scale(.96)}
