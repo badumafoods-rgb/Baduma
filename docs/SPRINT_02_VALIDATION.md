@@ -25,5 +25,6 @@ No build, real browser, screenshot, cross-viewport, OTP delivery, POS transactio
 - Order reject button calls `baduma_dispatch_order` with `rejected` directly and no reason; live RPC signature accepts only order, next status and rider, with no reason argument. Mandatory rejection reason requires Codex RPC/schema and client contract changes.
 - Customer checkout exposes delivery and dine-in/table, not pickup; live channel constraint lists delivery/dine_in/pos. Add only after owner/Codex defines backend representation.
 - No dedicated Kitchen navigation/role queue or department backend contract is exposed in current frontend. Codex/owner dependency.
+- `realtime.js` hardcodes the live Supabase project URL and public publishable key. Without an approved isolated demo backend/configuration, beta screens would still target production. Beta demo is blocked until data isolation exists (BAD-BETA-001).
 
 Bug IDs and ownership are in `MASTER_BUG_REGISTER.md`. Existing forms and features not executed in a browser remain untested, not verified.
