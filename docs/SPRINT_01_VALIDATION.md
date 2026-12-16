@@ -28,4 +28,4 @@ node backend/check-static-assets.cjs
 git diff --check
 ```
 
-All commands passed on this run (2026-12-16). `node --check backend/staff-admin.ts` is not included: Node does not parse TypeScript directly and no TypeScript toolchain is installed/configured. No `npm test`, build, browser UI, visual screenshot, live Auth, Supabase RPC or production deployment test was run. Static assets check verifies repository paths, not remote CDN availability.
+All commands passed on this run (2026-12-16). Sprint commits: audit/register `0b760a7`; admin UI harness `8e1f0ad`; OTP correction `dc66c7a`; PWA icon/static asset check and verification record `eb19789`. All pushed to `arena/9bc4be5f-baduma`. `node --check backend/staff-admin.ts` is not included: Node does not parse TypeScript directly and no TypeScript toolchain is installed/configured. No `npm test`, build, browser UI, visual screenshot, live Auth, Supabase RPC or production deployment test was run. Static assets check verifies repository paths, not remote CDN availability.

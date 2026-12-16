@@ -33,4 +33,5 @@ Arena will not modify `backend/realtime.sql`, `backend/admin-permissions.sql`, o
 ## Sprint 01 commits
 - `0b760a7` — preserve audit documents and add bug register (pushed).
 - `8e1f0ad` — admin harness uses canonical source roots (pushed).
-- OTP compatibility, missing PWA icon, and associated regression/docs are prepared for a separate sprint commit after validation.
+- `dc66c7a` — OTP frontend compatibility and source regression check (pushed).
+- `eb19789` — reuse existing manifest art for missing touch icon, asset-reference check, sprint verification record (pushed).
