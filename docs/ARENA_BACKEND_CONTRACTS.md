@@ -15,3 +15,13 @@
 | Realtime | Subscribe only after session establishment. On subscribe and reconnect, refetch authorized records and deduplicate by record ID. Remove channels on logout, route teardown or identity change. | Publication metadata verified. WebSocket acceptance pending. |
 
 Commit references and validation commands are tracked in [draft PR #2](https://github.com/badumafoods-rgb/Baduma/pull/2).
+
+### Kitchen queue and transitions
+
+`baduma_kitchen_queue()` requires an authenticated user with `kitchen.use`, `orders.manage`, or master-admin status. Returns up to 100 accepted, preparing or ready online orders in creation order. No work yields `[]`; an unassigned table is null. Each object has `id`, `channel`, `status`, `created_at`, `table` and `items` (item_name, variant_label, quantity). The response excludes customer contact, delivery address, signature and monetary fields. `baduma_kitchen_transition({p_order, p_next})` permits accepted→preparing and preparing→ready. Delivery still requires a confirmed final bill before ready. Success is HTTP 204. HTTP 400 `22023` means invalid target and `P0001` means stale or an unmet guard. HTTP 403 `42501` is a role denial. Migration 20261216000500 and PostgREST tests cover this limited queue. Department routing, priority rules, staging subscription and closed POS ticket behavior need a separate agreed contract.
+
+### Driver completion and staff provisioning
+
+Migration 20261216000600 keeps the old cash-only RPC signature while applying open-shift, assignment and arrival checks. The paired UI starts and closes shifts, records pickup and arrival, then calls current cash completion. The receiver path uses POS-linked handover when the staff member has POS permission and uses transfer verification for bank transfers. The browser driver form currently offers cash confirmation; transfer entry UI remains pending.
+
+The staged staff Edge deployment requires `BADUMA_ALLOWED_ORIGIN` set to the exact isolated site origin and accepts `kitchen.use`. Configure this on the function server, never in the browser. The prior deployed source matched the repository source byte-for-byte before the change.
