@@ -2,12 +2,14 @@
 
 ## Codex Command 02 handoff — 2026-12-16
 
-Backend contracts and executable evidence are in draft PR #2 and [ARENA_BACKEND_CONTRACTS.md](ARENA_BACKEND_CONTRACTS.md). The Codex integration touches only shared `realtime.js` and the admin test bootstrap outside backend and docs. The realtime source was identical on Arena and Codex at the start. The admin harness preserves Arena checks and now waits for a loopback-only config fixture. Retain Arena customer/menu/UI changes when pairing releases.
+Backend contracts and executable evidence are in draft PR #2 and [ARENA_BACKEND_CONTRACTS.md](ARENA_BACKEND_CONTRACTS.md). The realtime source was identical on Arena and Codex at the start. Arena advanced to `3980cb6` during the sprint. The Codex shared-file reconciliation retains the Arena mobile navigation, POS keypad, quantity clamps, and settlement status display while using the shift-aware checkout and verified nullable one-to-one embed. The admin harness preserves the new Arena assertions and waits for a loopback-only config fixture. The unchanged Arena POS VM harness still assumes the old transport; use the paired Chromium flow or update its mock to workspace/checkout/receipt. Other Arena frontend files remain on Arena’s branch.
 
 Coordinate these release-sensitive pairs: rejection form and migration 20261216000400, driver shift/pickup/arrival and migration 20261216000600, static per-origin config and the staff Edge origin setting. Kitchen has a restricted read and transition API; add the UI and employee permission option when accepted. Avoid exposing the kitchen role through broad order-read permissions solely to receive events. The cash relation is one-to-one and nullable.
 
-## Sprint 03 update — 2026-12-16
-Arena's verified edits are limited to customer menu/cart behavior and its synthetic VM regression test (`menu.js`, `menu.css`, `backend/check-customer-ui.cjs`). No Admin, POS, database, RPC, auth configuration, financial logic, or live service changes were made. Existing Codex assignments remain unchanged, especially `backend/realtime.sql`, `backend/admin-permissions.sql`, POS sale RPC integration/shift authorization, order rejection reason persistence, pickup representation, realtime architecture, and isolated beta configuration. Do not test against the hard-coded live Supabase client. See `SPRINT_03_VALIDATION.md`; full sprint validation remains incomplete.
+## Independent frontend optimization — 2026-12-16
+After `537a9c6`, source-level UI refinements added readable 8px minimum premium captions, 44px action targets, responsive CSS review, and source regression assertions. `docs/FRONTEND_OPTIMIZATION_REPORT.md` records safe performance/accessibility findings and limits.
+
+Codex ownership remains unchanged: database/security/RPC, POS sale integration/shift authorization, order rejection reason persistence, pickup, Realtime, isolated beta backend/config, and hosted Auth contract. Arena did not modify backend financial operations or contracts. Never test against the pinned live Supabase project. OTP frontend remains compatible with six or eight digits pending Codex contract verification.
 
 Updated 2026-12-16. Scope: Arena branch `arena/9bc4be5f-baduma`; no merge/deploy.
 

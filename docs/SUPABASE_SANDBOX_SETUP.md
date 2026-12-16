@@ -22,7 +22,7 @@ export BADUMA_SCHEMA_SNAPSHOT="$BASE/private-schema.sql"
 BADUMA_VERIFY_RESTORE=1 node backend/sandbox/run.cjs
 ```
 
-Use official PostgREST v13.0.7 and Supabase Auth v2.199.0 Linux release archives for the binaries. For Auth, set `BADUMA_AUTH_BIN`, `BADUMA_AUTH_MIGRATIONS` to the directory beside it, and `BADUMA_SMTP_MODULE` to the installed module. Set `BADUMA_SUPABASE_MODULE` and `BADUMA_EDGE_ROUTE_SOURCE` to test the delivery route. Optional `BADUMA_BROWSER_WEB_ROOT` points to the static Arena checkout at `a0931e9`; the test serves the Codex realtime integration over it. Set `BADUMA_PLAYWRIGHT_MODULE`, `BADUMA_SUPABASE_UMD` (installed UMD browser bundle), and `BADUMA_CHROMIUM` where needed. `BADUMA_BROWSER_SCREENSHOTS` optionally selects the screenshot directory. The browser runner blocks external network and WebSocket connections. It never calls a hosted BADUMA project.
+Use official PostgREST v13.0.7 and Supabase Auth v2.199.0 Linux release archives for the binaries. For Auth, set `BADUMA_AUTH_BIN`, `BADUMA_AUTH_MIGRATIONS` to the directory beside it, and `BADUMA_SMTP_MODULE` to the installed module. Set `BADUMA_SUPABASE_MODULE` and `BADUMA_EDGE_ROUTE_SOURCE` to test the delivery route. Optional `BADUMA_BROWSER_WEB_ROOT` points to the static Arena checkout at `3980cb6`; the test serves the Codex realtime integration over it. Set `BADUMA_PLAYWRIGHT_MODULE`, `BADUMA_SUPABASE_UMD` (installed UMD browser bundle), and `BADUMA_CHROMIUM` where needed. `BADUMA_BROWSER_SCREENSHOTS` optionally selects the screenshot directory. The browser runner blocks external network and WebSocket connections. It never calls a hosted BADUMA project.
 
 ## Applied-history boundary
 

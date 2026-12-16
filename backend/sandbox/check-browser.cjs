@@ -4,6 +4,8 @@ const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
 const { createServer } = require('node:http');
 const { once } = require('node:events');
+const { stripTypeScriptTypes } = require('node:module');
+const { runInNewContext } = require('node:vm');
 const { readFile, mkdir } = require('node:fs/promises');
 const { join, resolve, extname, sep } = require('node:path');
 const { chromium } = require(process.env.BADUMA_PLAYWRIGHT_MODULE || 'playwright-core');
@@ -17,6 +19,19 @@ module.exports = async ({ db, authDb, authOrigin, restOrigin, inbox, ready, toke
   const root = resolve(process.env.BADUMA_BROWSER_WEB_ROOT);
   const anon = token(undefined, {}, 'anon');
   let environment = 'missing';
+  let staffHandler;
+  const edgeEnv={
+    BADUMA_ALLOWED_ORIGIN:origin, SUPABASE_URL:origin, SUPABASE_ANON_KEY:anon,
+    SUPABASE_SERVICE_ROLE_KEY:token(undefined,{},'service_role'),
+  };
+  const staffSource=await readFile(join(__dirname,'../staff-admin.ts'),'utf8');
+  runInNewContext(stripTypeScriptTypes(staffSource),{
+    Deno:{serve:handler=>{staffHandler=handler;},env:{get:key=>edgeEnv[key]}},
+    Response,URL,crypto:globalThis.crypto,fetch:(url, options)=>{
+      assert.equal(new URL(url).origin,origin,'Staff Edge attempted a nonlocal request');
+      return fetch(url,options);
+    },
+  });
 
   const site = createServer(async (req, res) => {
     try {
@@ -26,6 +41,15 @@ module.exports = async ({ db, authDb, authOrigin, restOrigin, inbox, ready, toke
         const config = { environment, siteOrigin: origin, supabaseUrl: origin, supabasePublishableKey: anon };
         if (environment === 'beta') config.supabaseUrl = 'https://mduiomtaykqeenoohaee.supabase.co';
         res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(config));
+        return;
+      }
+      if(url.pathname==='/functions/v1/baduma-staff-admin'){
+        const chunks=[];
+        for await(const chunk of req)chunks.push(chunk);
+        const response=await staffHandler(new Request(url,{
+          method:req.method,headers:req.headers,body:chunks.length?Buffer.concat(chunks):undefined
+        }));
+        res.writeHead(response.status,Object.fromEntries(response.headers)).end(Buffer.from(await response.arrayBuffer()));
         return;
       }
       const backend = url.pathname.startsWith('/rest/v1/') ? restOrigin :
@@ -40,8 +64,14 @@ module.exports = async ({ db, authDb, authOrigin, restOrigin, inbox, ready, toke
         });
         const forwarded = Object.fromEntries([...response.headers]
           .filter(([key]) => !['connection', 'transfer-encoding', 'content-encoding', 'content-length'].includes(key)));
+        const body=Buffer.from(await response.arrayBuffer());
+        if(response.ok&&req.method==='POST'&&url.pathname==='/auth/v1/admin/users'){
+          const user=JSON.parse(body);
+          await db.query('insert into auth.users(id,email,raw_app_meta_data,raw_user_meta_data) values ($1,$2,$3,$4)',
+            [user.id,user.email,user.app_metadata||{},user.user_metadata||{}]);
+        }
         res.writeHead(response.status, forwarded);
-        res.end(Buffer.from(await response.arrayBuffer()));
+        res.end(body);
         return;
       }
       const path = resolve(root, '.' + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : ''));
@@ -127,8 +157,11 @@ module.exports = async ({ db, authDb, authOrigin, restOrigin, inbox, ready, toke
     await page.getByLabel('Table number').fill('Synthetic table');
     await page.getByRole('button', { name: /Confirm order/ }).click();
     await page.getByText(/Order #[a-f0-9]+ received/).waitFor();
-    const placed = await db.query('select channel,status from orders where customer_id=$1', [authUser.id]);
-    assert.deepEqual(placed.rows, [{ channel: 'dine_in', status: 'new' }]);
+    const placed = await db.query('select id,channel,status from orders where customer_id=$1', [authUser.id]);
+    assert.equal(placed.rowCount,1);
+    const createdOrder=placed.rows[0];
+    assert.equal(createdOrder.channel,'dine_in');
+    assert.equal(createdOrder.status,'new');
 
     async function signInStaff(role, permissions){
       const email='browser-'+role+'@example.com';
@@ -159,7 +192,9 @@ module.exports = async ({ db, authDb, authOrigin, restOrigin, inbox, ready, toke
     await page.getByRole('button', { name: 'Start shift', exact: true }).click();
     await page.getByRole('combobox').filter({ has: page.getByRole('option', { name: 'Add menu item' }) })
       .selectOption({ label: 'Synthetic item · Regular · Rs. 500' });
-    await page.getByLabel('Cash received').fill('600');
+    await page.getByRole('button',{name:'Exact total',exact:true}).click();
+    await page.getByRole('button',{name:'+ Rs. 100',exact:true}).click();
+    assert.equal(await page.getByLabel('Cash received').inputValue(),'600');
     await page.getByRole('button', { name: 'Record sale' }).click();
     await page.getByText(/Sale saved. Change/).waitFor();
     await page.getByRole('button', { name: 'Print bill' }).waitFor();
@@ -189,9 +224,22 @@ module.exports = async ({ db, authDb, authOrigin, restOrigin, inbox, ready, toke
     await page.getByRole('button',{name:'Dashboard',exact:true}).waitFor();
     await page.getByRole('navigation').getByRole('button',{name:'Employees',exact:true}).click();
     await page.getByRole('button',{name:'Add employee',exact:true}).click();
-    await page.getByText('Generate account & password',{exact:true}).waitFor();
+    await page.getByLabel('Full name',{exact:true}).fill('Synthetic Edge Employee');
+    await page.getByRole('button',{name:'Generate account & password',exact:true}).click();
+    await page.getByRole('heading',{name:'New login details',exact:true}).waitFor();
+    const employee=await db.query("select user_id,role from employees where name='Synthetic Edge Employee'");
+    assert.equal(employee.rowCount,1);
+    assert.equal(employee.rows[0].role,'employee');
+    assert.equal((await authDb.query('select id from auth.users where id=$1',[employee.rows[0].user_id])).rowCount,1);
+    await page.getByRole('navigation').getByRole('button',{name:'Orders',exact:true}).click();
+    const orderCard=page.getByRole('article').filter({has:page.getByRole('heading',{name:new RegExp('Order '+createdOrder.id.slice(0,8))})});
+    await orderCard.getByLabel('Rejection reason').fill('Synthetic item unavailable');
+    await orderCard.getByRole('button',{name:'Reject order',exact:true}).click();
+    await orderCard.getByRole('heading',{name:/Rejected/}).waitFor();
+    const rejection=(await db.query('select details from orders where id=$1',[createdOrder.id])).rows[0];
+    assert.equal(rejection.details.rejection_reason,'Synthetic item unavailable');
     assert.deepEqual(unexpectedBackendRequests, []);
-    console.log('PASS Chromium fail-closed config, customer welcome at five widths, signup OTP, session reload, customer checkout, cashier POS receipt, driver shift/pickup/arrival and master admin navigation');
+    console.log('PASS Chromium fail-closed config, customer welcome at five widths, signup OTP, session reload, customer checkout, cashier POS receipt, driver shift/pickup/arrival and master admin employee creation and order rejection');
   } finally {
     await browser?.close();
     await new Promise((done) => site.close(done));
