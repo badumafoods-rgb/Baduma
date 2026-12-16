@@ -50,3 +50,7 @@ Arena will not modify `backend/realtime.sql`, `backend/admin-permissions.sql`, o
 - `8e1f0ad` — admin harness uses canonical source roots (pushed).
 - `dc66c7a` — OTP frontend compatibility and source regression check (pushed).
 - `eb19789` — reuse existing manifest art for missing touch icon, asset-reference check, sprint verification record (pushed).
+
+## Command 03 handoff
+
+Codex added backend migrations and isolated regression coverage. Arena should pair the counted-opening RPC with the denomination-entry UI and preserve the exact request UUID and original values across retries. Preserve the captured PNG and original payment metadata on delivery retries. No customer or staff UI design files changed for Command 03. Use the new [contracts](ARENA_BACKEND_CONTRACTS.md) and [owner action register](OWNER_ACTION_REQUIRED.md) before hosted acceptance.

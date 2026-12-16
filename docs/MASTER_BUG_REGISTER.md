@@ -53,3 +53,13 @@ Do not promote an item to “verified working” solely because source or an SQL
 
 ## Sprint 01 updates
 `BAD-TEST-001` and `BAD-PWA-001` are fixed; `BAD-AUTH-001` is fixed at frontend level pending backend length contract. Reproducible results and commands: `docs/SPRINT_01_VALIDATION.md`. The remainder of the register remains open or blocked as labelled; no live behavior is marked verified.
+
+## Command 03 verification
+
+| Item | Evidence | Status |
+| --- | --- | --- |
+| BAD-POS-001 / opening counts | Counted RPC validates a full series, accepts explicit zero, derives totals, and handles concurrent retries and retries after close. | Backend fixed locally. Arena adoption pending; old amount-only RPC remains compatible. |
+| BAD-DRV-001 / route and charged distance disagree at a rounding boundary | Customer quote and staff final confirmation now both calculate from rounded meters, matching the route fee contract. | Fixed and tested locally. Hosted route-provider verification pending. |
+| Driver duplicate completion and image validity | Same signed payment replay returns the original success, changed settlement conflicts, and non-PNG data is rejected. | Fixed and tested locally. Browser signature and cashier handover exercised. |
+| BAD-BETA-001 / BAD-REL-001 | Authorized inventory exposes production only. Beta verification runner now rejects production and can check an explicitly isolated host. | Awaiting separate beta project; managed WebSocket acceptance pending. |
+| BAD-BACKUP-001 | Repeated isolated cold snapshot checksum and restore passed; production project is in a Free organization. | Owner recovery-point and backup evidence required. |
