@@ -10,11 +10,17 @@ The current checkout has no clean, standalone baseline schema/migration history 
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$Repo = 'C:\work\Baduma'
+# Run from a Git checkout of release/baduma-command-04; do not assume C:\\work\\Baduma.
+$Repo = (Get-Location).Path
+if (-not (Test-Path (Join-Path $Repo 'realtime.js')) -or -not (Test-Path (Join-Path $Repo '.git'))) {
+  throw "This folder is not a BADUMA Git checkout: $Repo. Clone release/baduma-command-04 first, then Set-Location to that checkout."
+}
+$Branch = git -C $Repo branch --show-current
+if ($Branch -ne 'release/baduma-command-04') { throw "Expected release/baduma-command-04, found $Branch" }
+git -C $Repo rev-parse HEAD
 $Ref = 'hwjkoxyeyehzqgskfqxe'
 $Pages = 'baduma-beta'
 $ExpectedOrigin = 'https://baduma-beta.pages.dev'
-Set-Location $Repo
 git fetch origin
 git switch release/baduma-command-04
 git pull --ff-only origin release/baduma-command-04
@@ -38,14 +44,32 @@ The checked-in migration sequence is `20261216000100` through `20261216000900` u
 The repository is a static site at its root; there is no compiled `dist` directory. Build a separate staged directory from the release branch, never deploy `.git`, credentials or local config. Place the reviewed beta-only `/baduma-config.json` in that staged directory with `environment: beta`, exact `siteOrigin`, the isolated Supabase URL and the beta anon/publishable key from protected operator storage. Never commit the key.
 
 ```powershell
+# $Repo must be the actual checked-out repository root from the earlier block.
+$Repo = (Get-Location).Path
 $Stage = Join-Path $env:TEMP 'baduma-beta-pages'
+if (-not (Test-Path (Join-Path $Repo 'realtime.js'))) { throw "BADUMA source not found at $Repo" }
 if (Test-Path $Stage) { Remove-Item $Stage -Recurse -Force }
 New-Item -ItemType Directory $Stage | Out-Null
-robocopy $Repo $Stage /E /XD .git node_modules .next .cache /XF .env .env.* supabase/.temp
-if ($LASTEXITCODE -gt 7) { throw "robocopy failed: $LASTEXITCODE" }
-# Operator writes the isolated beta config securely to $Stage\baduma-config.json here.
-node backend/scripts/check-hosted-beta.cjs
-npx wrangler pages deploy $Stage --project-name $Pages --branch beta
+robocopy $Repo $Stage /E /XD .git node_modules .next .cache /XF .env .env.*
+$CopyExit = $LASTEXITCODE
+if ($CopyExit -gt 7) { throw "robocopy failed with exit code $CopyExit; source was $Repo" }
+if (-not (Test-Path (Join-Path $Stage 'realtime.js'))) { throw 'Staging copy is incomplete.' }
+
+# Operator securely creates this file; never paste or print its key in the console.
+$ConfigPath = Join-Path $Stage 'baduma-config.json'
+if (-not (Test-Path $ConfigPath)) { throw "Create the reviewed beta config at $ConfigPath before deploy." }
+$Config = Get-Content -Raw $ConfigPath | ConvertFrom-Json
+if ($Config.environment -ne 'beta' -or $Config.siteOrigin -ne $ExpectedOrigin -or
+    $Config.supabaseUrl -ne "https://$Ref.supabase.co" -or
+    -not $Config.supabasePublishableKey.StartsWith('sb_publishable_')) {
+  throw 'Beta config target mismatch; expected only the isolated project and Pages origin.'
+}
+
+# Use npx.cmd, not npx: PowerShell may block the npx.ps1 shim under execution policy.
+# This deploys only to the existing Cloudflare Pages project; Wrangler authentication is required.
+npx.cmd --yes wrangler pages deploy $Stage --project-name $Pages --branch beta
 ```
+
+Do not run `node backend/scripts/check-hosted-beta.cjs` as a build step: it performs live hosted checks and requires protected synthetic account credentials. Run it separately only after the operator has supplied the isolated beta URL, publishable key, and synthetic test account through the approved secret mechanism; do not echo them.
 
 Run the hosted smoke runner only with beta URL and anon key supplied as environment variables by the operator; do not echo them. Verify the deployed hostname and intended Supabase host in browser network tools before enabling staff use. The owner separately completes Namecheap DNS and custom-domain attachment for `https://baduma.ceyteq.online`; do not change DNS in this runbook. Keep test SMTP, synthetic records and isolated rollback bundle. Edge Function deployment/origin secrets are operator-managed and must not be copied into browser configuration.
