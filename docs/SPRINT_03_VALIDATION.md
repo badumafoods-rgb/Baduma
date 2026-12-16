@@ -5,7 +5,8 @@ Updated 2026-12-16. Work continued after commit `a0931e9`. This remains a source
 ## Confirmed repairs
 - Customer (`menu.js`, `menu.css`): HTTPS product photo selection and accessible error fallback; persistent versioned cart stores IDs/options/counts only and reprices against currently available catalogue; checkout submit synchronous lock; stronger phone input constraints.
 - Admin (`realtime.js`, `admin.css`, `admin-modules.js`, `operations.js`): accessible mobile navigation toggle and responsive menu; confirm before product/promotion deactivation.
-- Touch targets (`menu.css`, `premium.css`, `customer-app.css`): raised affected customer menu buttons, premium page/toolbar actions and quick actions to at least 44px; source assertions added.
+- Touch targets (`menu.css`, `premium.css`, `customer-app.css`): raised affected customer menu buttons, premium page/toolbar/organic actions and quick actions to at least 44px; source assertions added.
+- Typography (`premium.css`): premium caption declarations below 8px raised to an 8px minimum; regression assertion added. This is source styling verification, not a visual typography assessment.
 - POS (`realtime.js`, `admin.css`): denomination shortcuts, exact total, numeric keypad, quantity clamp, duplicate Record Sale guard, responsive layout. Existing POS order/RPC/financial flow was not changed.
 - Codex settlement integration: robust relation-state helper for empty, missing, inaccessible and populated data; UI explicitly says unknown/unavailable balance is not shown and does not infer zero.
 - Architecture (`alerts.js`): notification read action catches rejected backend promises and surfaces a user-facing status.

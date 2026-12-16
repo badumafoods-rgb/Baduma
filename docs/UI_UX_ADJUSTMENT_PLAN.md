@@ -1,7 +1,7 @@
 # UI/UX adjustment plan
 
-## Sprint 03 continuation update (2026-12-16)
-Preserve original BADUMA logo/artwork and premium dark-green/olive direction. Customer image fallback/cart improvements remain. Admin navigation now collapses to an accessible scrollable mobile menu. POS cash entry includes denomination shortcuts, exact total and numeric keypad; quantity is clamped, duplicate submit guarded, and responsive rules support narrow/tablet layouts. Deactivation now confirms. Settlement availability is communicated without implying a zero balance. These changes have source-level/mock coverage as noted in `SPRINT_03_VALIDATION.md`; no browser visual, touch, viewport, keyboard or print acceptance is claimed. Full typography/spacing/consistency/performance audit remains outstanding.
+## Independent frontend optimization (2026-12-16)
+Preserve original BADUMA logo/artwork and premium dark-green/olive direction. Customer image fallback/cart improvements remain. Admin navigation collapses to an accessible scrollable mobile menu. POS cash entry includes denomination shortcuts, exact total and numeric keypad; quantity is clamped, duplicate submit guarded, and responsive rules support narrow/tablet layouts. Deactivation confirms. Settlement availability is communicated without implying a zero balance. Source review raised sub-8px premium captions to 8px and brought affected action controls to a 44px touch target. No browser visual, touch, viewport, keyboard, print, or screen-reader acceptance is claimed. Some typography, spacing, global consistency and performance tasks remain in `SPRINT_03_TASK_STATUS.md`.
 
 **Brand constraint:** retain current BADUMA olive/dark-green direction, existing artwork and premium food imagery. No redesign performed. Screenshots were not captured; no browser runtime/screenshots were available in this phase.
 

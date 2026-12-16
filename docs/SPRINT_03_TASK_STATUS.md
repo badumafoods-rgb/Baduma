@@ -33,7 +33,7 @@ Updated 2026-12-16 after continuation from `a0931e9`. Statuses reflect actual so
 | 27 | Modal and keyboard interactions | Pending | No modal-related defect confirmed and no browser keyboard testing performed. |
 | 28 | Duplicate submission prevention UI | Fixed and tested | POS rapid repeated Record Sale click makes one mocked `place` call; no financial RPC invoked. |
 | 29 | Approved brand colour consistency | Inspected — no defect found | Retained existing green/olive palette; no broad visual screenshot comparison. |
-| 30 | Typography consistency | Pending | No complete cross-module typography audit completed. |
+| 30 | Typography consistency | Fixed and tested | Premium captions below 8px were difficult to read; raised 5–7px caption declarations to 8px. CSS regression asserts no premium font-size below 8px. Global typography hierarchy remains intentionally varied by role. |
 | 31 | Spacing and alignment | Pending | No complete cross-module visual audit completed. |
 | 32 | Button styles and interaction states | Inspected — no defect found | Existing shared button styles and focus/disabled states reviewed; browser visual inspection unavailable. |
 | 33 | Food image presentation | Fixed and tested | Customer image field/fallback changes, VM regression; original imagery/artwork preserved. |
@@ -47,11 +47,11 @@ Updated 2026-12-16 after continuation from `a0931e9`. Statuses reflect actual so
 | 41 | Unhandled promise errors | Fixed and tested | `backend/check-alerts.cjs` makes synthetic mark-as-read update reject and asserts safe status feedback. |
 | 42 | Missing DOM references | Inspected — no defect found | UI is React-rendered; static asset/reference checks pass. No browser runtime check. |
 | 43 | Broken static asset paths | Fixed and tested | `backend/check-static-assets.cjs` passes for all HTML entrypoints and root-relative assets. |
-| 44 | CSS conflicts and redundant rules | Pending | No full selector/conflict audit completed. |
+| 44 | CSS conflicts and redundant rules | Inspected — no defect found | Source audit found repeated selectors in intentional responsive/theme layers; no safe redundant-rule deletion established. Existing overrides retained to avoid changing approved presentation. |
 | 45 | Browser console errors | Blocked by testing environment | No Playwright/Puppeteer/browser has been verified available; optional smoke script prepared, not run. |
 | 46 | Local browser testing configuration | Implemented but untested | Added `backend/browser-smoke.cjs`; requires Playwright and isolated frontend URL, blocks external requests. |
 | 47 | Automated regression tests | Fixed and tested | Added/expanded customer, Admin confirmation, POS and settlement helper mock checks; existing suite run. |
-| 48 | Frontend performance review | Pending | No measured browser performance or bundle/runtime profile completed. |
+| 48 | Frontend performance review | Pending | Source review found existing lazy/async customer images and no identical embedded data URIs (39 sampled), but also large inline image scripts (largest ~632 KB). No safe asset rewrite was justified without browser/runtime measurement and image review. |
 
 ## Additional Codex coordination requirements
 
