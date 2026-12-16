@@ -14,3 +14,15 @@
 /* Muted warm olive backdrop, paired with BADUMA forest green. */
 .bc-app:has(.nm-organic){background:#d4d2b8;color:#183c2d}.nm-organic{background:#d4d2b8}.bc-app:has(.nm-organic) .bc-header{border-color:#16473420}.bc-app:has(.nm-organic) .bc-header-caption{color:#526044}.bc-app:has(.nm-organic) .bc-bottom{background:#dfddc8ed;border-color:#16473426;box-shadow:0 12px 40px #273c2320}.nm-organic small,.or-nav>span{color:#4e613f}.or-hero p,.or-copy p,.or-finale>p,.or-prep-copy li p,.or-prep-text{color:#46563d}.or-meta{color:#526344}.nm-organic .or-recipe-note{color:#566146}.nm-organic h2 em{color:#506837}.or-prep-copy li:before{color:#6c7a51}.or-finale{border-top-color:#16473426}.nm-organic .nm-secondary{border-color:#16473438}.or-main-dish,.or-finish-dish{mix-blend-mode:normal}.or-ingredient{mix-blend-mode:multiply}
 .bc-app:has(.nm-organic) .bc-text{color:#164734}
+
+/* BADUMA premium component finish: restrained elevation, preserved dark green/olive palette. */
+.nm .nm-food{box-shadow:0 5px 0 rgba(12,39,28,.22),0 12px 28px rgba(6,20,13,.22);transition:transform var(--bd-motion-normal),box-shadow var(--bd-motion-normal),border-color var(--bd-motion-normal)}
+.nm .nm-food:hover{transform:translateY(-3px);box-shadow:0 7px 0 rgba(12,39,28,.2),0 18px 34px rgba(6,20,13,.28)}
+.nm .nm-food:active{transform:translateY(1px);box-shadow:0 2px 0 rgba(12,39,28,.24),0 5px 12px rgba(6,20,13,.2)}
+.nm .nm-primary,.nm .nm-secondary{box-shadow:0 2px 0 rgba(8,28,19,.2),0 6px 14px rgba(6,20,13,.14)}
+.nm .nm-primary:active,.nm .nm-secondary:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(8,28,19,.2),0 3px 8px rgba(6,20,13,.12)}
+.nm .nm-cart-item,.nm .nm-checkout{border-radius:var(--bd-radius-md)}
+.nm :where(h1,h2,h3){text-wrap:balance}
+.bc-card{box-shadow:var(--bd-shadow-card)}
+.bc-primary,.bc-yellow,.bc-secondary{transition:transform var(--bd-motion-fast),box-shadow var(--bd-motion-fast),background-color var(--bd-motion-fast)}
+.bc-primary:active,.bc-yellow:active,.bc-secondary:active{transform:translateY(1px)}

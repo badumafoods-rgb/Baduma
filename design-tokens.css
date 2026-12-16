@@ -1,0 +1,22 @@
+/* BADUMA design foundation: lightweight tokens shared by customer, admin and POS. */
+:root{
+ --bd-green:#164734;--bd-green-deep:#102f25;--bd-green-soft:#e8eade;
+ --bd-olive:#7a8052;--bd-yellow:#ffc107;--bd-success:#4caf50;
+ --bd-black:#111;--bd-ivory:#f5f0e6;--bd-paper:#fffdf8;--bd-kraft:#c29c6c;
+ --bd-text:#18251e;--bd-muted:#69766b;--bd-line:#d9cebc;--bd-danger:#a83f36;
+ --bd-font-body:'Plus Jakarta Sans','Noto Sans Sinhala','DejaVu Sans',sans-serif;
+ --bd-font-display:'Plus Jakarta Sans','Noto Sans Sinhala','DejaVu Sans',sans-serif;
+ --bd-text-xs:.75rem;--bd-text-sm:.875rem;--bd-text-md:1rem;--bd-text-lg:1.125rem;
+ --bd-space-1:.25rem;--bd-space-2:.5rem;--bd-space-3:.75rem;--bd-space-4:1rem;--bd-space-5:1.25rem;--bd-space-6:1.5rem;--bd-space-8:2rem;
+ --bd-radius-sm:.625rem;--bd-radius-md:1rem;--bd-radius-lg:1.375rem;--bd-radius-pill:999px;
+ --bd-shadow-card:0 8px 24px rgba(16,47,37,.08),0 2px 6px rgba(16,47,37,.05);
+ --bd-shadow-raised:0 3px 0 rgba(16,47,37,.16),0 8px 18px rgba(16,47,37,.12);
+ --bd-shadow-dialog:0 24px 64px rgba(13,32,24,.24);
+ --bd-ring:0 0 0 3px rgba(194,156,108,.55);
+ --bd-motion-fast:140ms;--bd-motion-normal:220ms;
+}
+.bm{font-family:var(--bd-font-body);color:var(--bd-text)}
+.bm :where(button,input,select,textarea){font-family:inherit}
+.bm :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--bd-kraft);outline-offset:3px}
+.bm :where(button){touch-action:manipulation}
+@media(prefers-reduced-motion:reduce){.bm *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
