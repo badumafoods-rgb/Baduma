@@ -163,8 +163,16 @@ module.exports = async ({ db, authDb, authOrigin, restOrigin, inbox, ready, toke
     assert.equal(createdOrder.channel,'dine_in');
     assert.equal(createdOrder.status,'new');
 
-    async function signInStaff(role, permissions){
-      const email='browser-'+role+'@example.com';
+    async function openStaffSession(username, password) {
+      await page.evaluate(()=>localStorage.clear());
+      await page.goto(origin+'/admin/');
+      await page.getByLabel('Email / Username').fill(username);
+      await page.getByLabel('Password',{exact:true}).fill(password);
+      await page.getByRole('button',{name:'Sign in',exact:true}).click();
+    }
+
+    async function signInStaff(role, permissions, code){
+      const email=code?code+'@staff.baduma.local':'browser-'+role+'@example.com';
       const password='Fixture-'+randomUUID();
       const serviceKey=token(undefined,{},'service_role');
       const metadata=role==='admin'?{baduma_role:'admin'}:{};
@@ -179,15 +187,11 @@ module.exports = async ({ db, authDb, authOrigin, restOrigin, inbox, ready, toke
         await db.query('insert into employees(user_id,name,email,role,permissions) values ($1,$2,$3,$4,$5)',
           [id,'Browser '+role,email,role,permissions]);
       }
-      await page.evaluate(()=>localStorage.clear());
-      await page.goto(origin+'/admin/');
-      await page.getByLabel('Email / Username').fill(email);
-      await page.getByLabel('Password',{exact:true}).fill(password);
-      await page.getByRole('button',{name:'Sign in',exact:true}).click();
-      return id;
+      await openStaffSession(code || email, password);
+      return { id, email, password };
     }
 
-    await signInStaff('cashier',['pos.use','cash.handover']);
+    const browserCashier=await signInStaff('cashier',['pos.use','cash.handover']);
     await page.getByLabel('Opening float (LKR)').fill('1000');
     await page.getByRole('button', { name: 'Start shift', exact: true }).click();
     await page.getByRole('combobox').filter({ has: page.getByRole('option', { name: 'Add menu item' }) })
@@ -200,7 +204,7 @@ module.exports = async ({ db, authDb, authOrigin, restOrigin, inbox, ready, toke
     await page.getByRole('button', { name: 'Print bill' }).waitFor();
     await page.getByRole('button', { name: 'Sign out', exact: true }).click();
     await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor();
-    const driverId=await signInStaff('rider',['delivery.use']);
+    const {id:driverId}=await signInStaff('rider',['delivery.use'],'103');
     const driverOrder=randomUUID();
     await db.query(
       `insert into public.orders(id,customer_id,rider_id,channel,status,subtotal_lkr,details)
@@ -217,6 +221,35 @@ module.exports = async ({ db, authDb, authOrigin, restOrigin, inbox, ready, toke
       const order=(await db.query('select status,details from orders where id=$1',[driverOrder])).rows[0];
       assert.equal(order.status,'out_for_delivery');
       assert.ok(order.details.picked_up_at&&order.details.arrived_at);
+    });
+    const signaturePad=page.getByLabel('Signature pad');
+    await signaturePad.scrollIntoViewIfNeeded();
+    const bounds=await signaturePad.boundingBox();
+    assert.ok(bounds);
+    await page.mouse.move(bounds.x+10,bounds.y+12);
+    await page.mouse.down();
+    await page.mouse.move(bounds.x+100,bounds.y+42,{steps:8});
+    await page.mouse.up();
+    await page.getByRole('button',{name:'Mark delivered',exact:true}).click();
+    await ready(async()=>{
+      const row=(await db.query('select collected_lkr,signature_object_path from cash_settlements where order_id=$1',
+        [driverOrder])).rows[0];
+      assert.equal(row?.collected_lkr,500);
+      assert.ok(row.signature_object_path.startsWith('data:image/png;base64,'));
+    });
+    await page.getByRole('button',{name:'Sign out',exact:true}).click();
+    await openStaffSession(browserCashier.email,browserCashier.password);
+    await page.getByRole('navigation').getByRole('button',{name:'Cashier',exact:true}).click();
+    const handoverCard=page.getByRole('article').filter({
+      has:page.getByRole('heading',{name:new RegExp('Order '+driverOrder.slice(0,8))})
+    });
+    await handoverCard.getByRole('button',{name:/Confirm cash handover/}).click();
+    await ready(async()=>{
+      const row=(await db.query('select received_lkr,received_by,pos_shift_id from cash_settlements where order_id=$1',
+        [driverOrder])).rows[0];
+      assert.equal(row.received_lkr,500);
+      assert.equal(row.received_by,browserCashier.id);
+      assert.ok(row.pos_shift_id);
     });
     await page.getByRole('button',{name:'Sign out',exact:true}).click();
     await page.getByRole('button',{name:'Sign in',exact:true}).waitFor();
@@ -239,7 +272,7 @@ module.exports = async ({ db, authDb, authOrigin, restOrigin, inbox, ready, toke
     const rejection=(await db.query('select details from orders where id=$1',[createdOrder.id])).rows[0];
     assert.equal(rejection.details.rejection_reason,'Synthetic item unavailable');
     assert.deepEqual(unexpectedBackendRequests, []);
-    console.log('PASS Chromium fail-closed config, customer welcome at five widths, signup OTP, session reload, customer checkout, cashier POS receipt, driver shift/pickup/arrival and master admin employee creation and order rejection');
+    console.log('PASS Chromium fail-closed config, customer welcome at five widths, signup OTP, session reload, customer checkout, cashier POS receipt, numeric username/password driver login, shift/pickup/arrival, drawn signature, COD handover and master admin employee creation and order rejection');
   } finally {
     await browser?.close();
     await new Promise((done) => site.close(done));
