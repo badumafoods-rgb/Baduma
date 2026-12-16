@@ -1,0 +1,13 @@
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const source=fs.readFileSync(require('node:path').join(__dirname,'../email-auth.js'),'utf8');
+assert.match(source,/Email verification code/,'OTP field should use length-neutral label');
+assert.match(source,/pattern:'\(\?:\[0-9\]\{6\}\|\[0-9\]\{8\}\)'/,'OTP field should accept known six- or eight-digit configurations');
+assert.match(source,/minLength:6,maxLength:8/,'OTP input must constrain supported range');
+assert.match(source,/slice\(0,8\)/,'OTP input must cap pasted values');
+assert.match(source,/verifyOtp\(\{email:email\.trim\(\)\.toLowerCase\(\),token:token\.trim\(\),type:'email'\}\)/,'OTP submit must pass trimmed code to Supabase Auth');
+assert.doesNotMatch(source,/6-digit code|6-digit email code/,'UI must not claim a single fixed length');
+const pattern=/^(?:[0-9]{6}|[0-9]{8})$/;
+for(const code of ['123456','12345678'])assert.equal(pattern.test(code),true);
+for(const code of ['12345','1234567','123456789','12ab56'])assert.equal(pattern.test(code),false);
+console.log('Passed: OTP contract copy, input limits, numeric validation, supported 6/8 digit lengths, trimming, and verification call.');
