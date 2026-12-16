@@ -14,5 +14,12 @@
 | Driver | `operations.js` | location flows require browser permission; not exercised | clear consent, active-sharing indicator, stop control and foreground-only limitation; no background promise | P1 |
 | Settings/notification | `alerts.js`, `admin-modules.js` | latest commit moves notification/sound controls into Settings | verify accessible toggles, persistence and browser sound unlock; add visible permission guidance | P2 |
 
+## Sprint 02 findings and unresolved UI work
+- Existing mobile layouts define responsive breakpoints (customer max-width 650px, menu multiple narrow breakpoints, admin max-width 800px); CSS review is not equivalent to rendered viewport verification.
+- POS `Record sale` cannot complete with current integration because it invokes order RPC in POS mode; do not polish this screen around a broken API. Coordinate shift opening/checkout UI against Codex RPC contract.
+- Reject button has no reason entry; collect only after backend contract supports persistence.
+- Customer checkout has delivery and dine-in/table but no pickup option.
+- Existing `menu.js` components have functional text search, category select, variant and extra controls, cart quantity/removal, and no-match/empty messaging, now source-tested with fixtures. No visual screenshots available.
+
 ## Responsive/accessibility verification required
 Run screenshot/device checks at 360×800, 390×844, 768×1024 and desktop once local static hosting works. Inspect horizontal overflow, minimum 44px touch targets, keyboard focus, semantic headings/labels, contrast, reduced motion, error announcements, dialog focus/escape behavior and table overflow. None of those are claimed verified.

@@ -26,7 +26,11 @@ Arena will not modify `backend/realtime.sql`, `backend/admin-permissions.sql`, o
 
 ## Pending integration requirements
 - Backend agent to confirm allowed OTP length(s), alphabet, expiry and expected error contract.
-- Test browser/viewport or explicit acceptance path.
+- Codex to define POS shift/checkout RPC contract; current UI calls order RPC that rejects POS mode (BAD-POS-003).
+- Codex to define rejection-reason parameter/storage and permitted transitions (BAD-ORD-002).
+- Owner/Codex to agree pickup channel representation (BAD-CUST-002).
+- Owner/Codex to define kitchen role/department/queue API.
+- Browser runner and isolated backend for screenshot/viewport acceptance; no browser binary exists in this environment.
 - Staging project/test accounts for integration tests.
 - Cloudflare environment injection and canonical host details.
 

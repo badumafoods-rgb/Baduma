@@ -13,7 +13,8 @@
 | Product management | admin-modules.js | PostgREST + `baduma_save_product_details` | products/product_variants | products.manage | Source wired; RLS visible; live untested |
 | Expense CRUD/report | admin-modules.js | PostgREST + `baduma_operations_report` | expenses/payroll etc. | expense permissions/admin | RLS rules visible; not function-tested |
 | Online order action | operations.js/realtime.js | `baduma_dispatch_order` | orders/app_notifications | orders.manage | SQL transition wrapper exists; no outcome test |
-| POS shift/workspace | operations.js | `baduma_pos_workspace`, `baduma_pos_start_shift` | pos shifts/tabs/orders | pos.use | SQL security definer wrapper and permissions; no runtime test |
+| Reject order | `realtime.js` order action calls `dispatch(o,'rejected')` | `baduma_dispatch_order(p_id,p_next,p_rider)` has no reason argument | orders | orders.manage | Confirmed missing reason UI/API persistence; Codex contract required before Arena UI addition |
+| POS shift/workspace | operations.js/realtime.js | POS UI uses shared `place()` → `baduma_place_order` for `{mode:'pos'}`; that public RPC explicitly rejects mode pos. Correct shift-aware RPC is `baduma_pos_close`, but current POS UI does not call it. | pos shifts/tabs/orders | pos.use | **Confirmed integration defect**; Codex must confirm shift-aware RPC args, then Arena can adapt UI. No live sale test. |
 | POS save tab/checkout | operations.js | `baduma_pos_save_tab`, `baduma_pos_close` | pos tabs/orders/items/settlements | pos.use | revision/idempotency in SQL source; no concurrency test |
 | POS close/report/receipt | operations.js | `baduma_pos_end_shift`, `baduma_pos_admin_report`, `baduma_pos_receipt` | shifts/orders/items | pos.use/admin | Source inspect only |
 | Driver shift/route | operations.js | `baduma_driver_shift`; `baduma-delivery-route` | driver shifts/settings | rider/JWT | Edge source decoded from bundle; no route request made |
