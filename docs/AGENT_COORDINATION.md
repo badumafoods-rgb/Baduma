@@ -15,12 +15,22 @@ Updated 2026-12-16. Scope: Arena branch `arena/9bc4be5f-baduma`; no merge/deploy
 ## Shared-file coordination
 Arena will not modify `backend/realtime.sql`, `backend/admin-permissions.sql`, or production database/Auth settings. OTP UI is limited to frontend; backend contract must settle acceptable OTP length before final merge. If Codex begins editing a file listed for Arena, coordinate before simultaneous edits.
 
+## Files changed in Sprint 01
+`backend/check-admin-ui.cjs`, `backend/check-auth-otp.cjs`, `backend/check-static-assets.cjs`, `email-auth.js`, `icons/app-192.png`, `docs/MASTER_BUG_REGISTER.md`, and coordination/test/auth/frontend audit notes. Codex-assigned SQL/RLS files remain untouched.
+
 ## Completed changes
-- Phase 01/02 audit documents captured in this branch; see commits after sprint commits are created.
-- No application files changed yet.
+- Audit documentation and master register committed and pushed in `0b760a7`.
+- Admin UI harness now loads the checked-in root source and traverses functional UI nodes; verification passes.
+- OTP UI copy is length-neutral and accepts numeric six- or eight-digit configurations without changing Supabase Auth settings; backend contract still pending.
+- Added local static asset validation and restored missing Apple touch icon using the same embedded manifest artwork.
 
 ## Pending integration requirements
-- Agreed OTP length/verification contract and error response expectations.
+- Backend agent to confirm allowed OTP length(s), alphabet, expiry and expected error contract.
 - Test browser/viewport or explicit acceptance path.
 - Staging project/test accounts for integration tests.
 - Cloudflare environment injection and canonical host details.
+
+## Sprint 01 commits
+- `0b760a7` — preserve audit documents and add bug register (pushed).
+- `8e1f0ad` — admin harness uses canonical source roots (pushed).
+- OTP compatibility, missing PWA icon, and associated regression/docs are prepared for a separate sprint commit after validation.

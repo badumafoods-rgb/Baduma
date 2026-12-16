@@ -19,3 +19,6 @@ Git history shows at least an earlier commit `1826187` with `dist/realtime.js`, 
 4. Use Supabase local/staging isolated test project for seeded synthetic accounts/data. Never run mutating verification scripts against live production by default.
 5. Add Playwright only if dependency approval; viewport suite for customer/admin/POS and accessibility smoke. Store synthetic fixtures, never production exports.
 6. CI should run JS syntax, static verification, asset URL checks, SQL checks, test suite and secret scan. Deploy pipeline must pin static files and retain rollback artifact.
+
+## Sprint 01 test repair
+`backend/check-admin-ui.cjs` now loads root `admin-modules.js` and `realtime.js` relative to `__dirname`, matching the checked-in static deployment architecture. Its test renderer now evaluates function component nodes instead of only traversing element children. New `backend/check-auth-otp.cjs` covers source-level OTP compatibility; `backend/check-static-assets.cjs` resolves local root-relative assets for all three entrypoints. Exact commands/results are in `SPRINT_01_VALIDATION.md`.

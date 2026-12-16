@@ -59,3 +59,9 @@ Full local Git history was fetched: checkout is no longer shallow. `main` remain
 Deeper read-only database inspection found RLS enabled on all 23 public tables and 39 policies. High severity: `cash_settlements.authorized_settlement_read` is a permissive authenticated SELECT policy with predicate only checking that a corresponding order exists; it appears to expose all settlement rows to any authenticated user. Do not test by retrieving customer/financial rows. Two live functions inspected confirm POS close includes a shift check and payment/idempotency/revision controls; POS shift opening permits zero opening float. Existing app `email-auth.js` says six-digit OTP; live Auth reports length eight. These findings supersede any earlier statement that access controls/OTP are ready.
 
 Full architecture, function inventory, frontend/backend map, role matrix, Edge Function audit, Auth and Realtime diagnostics, UI plan, testing architecture and roadmap are in the Phase 02 companion docs. This audit did not change production config or data. Cloudflare, backup/restore, SMTP delivery, full SQL function bodies, Storage buckets and browser/device behavior remain blocked/unverified.
+
+## Sprint 01 verified source-level repairs
+- Repaired admin test harness source paths and virtual component traversal; existing assertions now pass without dist placeholders.
+- Unified OTP copy/field validation for numeric 6- or 8-digit configurations (awaiting backend contract).
+- Static audit detected missing `/icons/app-192.png`; added PNG from the existing embedded manifest artwork and all local entrypoint asset references now resolve.
+- Browser rendering, actual mobile/tablet layout, checkout and authenticated profile/order states remain untested.
