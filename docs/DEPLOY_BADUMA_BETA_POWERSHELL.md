@@ -50,7 +50,7 @@ $Stage = Join-Path $env:TEMP 'baduma-beta-pages'
 if (-not (Test-Path (Join-Path $Repo 'realtime.js'))) { throw "BADUMA source not found at $Repo" }
 if (Test-Path $Stage) { Remove-Item $Stage -Recurse -Force }
 New-Item -ItemType Directory $Stage | Out-Null
-robocopy $Repo $Stage /E /XD .git node_modules .next .cache /XF .env .env.*
+robocopy $Repo $Stage /E /XD .git node_modules .next .cache /XF .env .env.* baduma-config.json
 $CopyExit = $LASTEXITCODE
 if ($CopyExit -gt 7) { throw "robocopy failed with exit code $CopyExit; source was $Repo" }
 if (-not (Test-Path (Join-Path $Stage 'realtime.js'))) { throw 'Staging copy is incomplete.' }
