@@ -1,0 +1,13 @@
+const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+let hook=0,values=[],effects=[];
+const h=(type,props,...children)=>({type,props:props||{},children:children.flat(Infinity)});
+const R={createElement:h,useState(initial){const i=hook++;if(!(i in values))values[i]=typeof initial==='function'?initial():initial;return[values[i],v=>{values[i]=typeof v==='function'?v(values[i]):v;}];},useEffect(fn){effects.push(fn);},useRef(initial){const i=hook++;if(!(i in values))values[i]={current:initial};return values[i];}};
+const window={BadumaUI:{React:R},BadumaImageAssets:{},addEventListener(){},removeEventListener(){}};
+const document={visibilityState:'visible'},localStorage={getItem(){return null;},setItem(){}};
+const db={from:()=>({select:()=>({eq:()=>({order:()=>({limit:async()=>({data:[{id:'synthetic-notice',title:'Test alert',body:'Synthetic only',kind:'order',created_at:'2026-01-01T00:00:00Z'}],error:null})})})}),update:()=>({eq:async()=>{throw Error('synthetic update failure');}})}),channel:()=>({on(){return this;},subscribe(){return this;}}),removeChannel(){}};
+const context={window,document,localStorage,db,location:{pathname:'/admin/'},navigator:{},Notification:undefined,console,setInterval:()=>1,clearInterval(){},setTimeout,clearTimeout};
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../alerts.js'),'utf8'),context);
+function render(runEffects=false){hook=0;effects=[];const tree=window.BadumaAlerts.Panel({db,userId:'synthetic-user'});if(runEffects)for(const effect of effects)effect();return tree;}
+function walk(n,predicate,out=[]){if(n==null||typeof n==='boolean')return out;if(Array.isArray(n)){n.forEach(x=>walk(x,predicate,out));return out;}if(typeof n!=='object')return out;if(predicate(n))out.push(n);(n.children||[]).forEach(x=>walk(x,predicate,out));return out;}
+function label(n){if(n==null||typeof n==='boolean')return '';if(Array.isArray(n))return n.map(label).join(' ');if(typeof n!=='object')return String(n);return(n.children||[]).map(label).join(' ');}
+(async()=>{render(true);await new Promise(resolve=>setImmediate(resolve));let tree=render();let toggle=walk(tree,n=>n.type==='button'&&label(n).startsWith('Notifications'))[0];assert.ok(toggle);toggle.props.onClick();tree=render();const item=walk(tree,n=>n.type==='button'&&label(n).includes('Test alert'))[0];assert.ok(item);await item.props.onClick();tree=render();assert.match(label(tree),/synthetic update failure/,'Rejected notification update is shown to the user');console.log('Passed: notification read-update rejection is caught and shown as a status message; synthetic mock only.');})().catch(error=>{console.error(error);process.exitCode=1;});

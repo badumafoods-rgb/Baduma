@@ -1,7 +1,9 @@
 # Agent coordination — BADUMA Sprint 01
 
-## Sprint 03 update — 2026-12-16
-Arena's verified edits are limited to customer menu/cart behavior and its synthetic VM regression test (`menu.js`, `menu.css`, `backend/check-customer-ui.cjs`). No Admin, POS, database, RPC, auth configuration, financial logic, or live service changes were made. Existing Codex assignments remain unchanged, especially `backend/realtime.sql`, `backend/admin-permissions.sql`, POS sale RPC integration/shift authorization, order rejection reason persistence, pickup representation, realtime architecture, and isolated beta configuration. Do not test against the hard-coded live Supabase client. See `SPRINT_03_VALIDATION.md`; full sprint validation remains incomplete.
+## Sprint 03 continuation update — 2026-12-16
+Since `a0931e9`, Arena also added Admin mobile navigation and deactivation confirmations, independent POS presentation/input controls, settlement-relation-safe order UI handling, notification error handling, and synthetic regression coverage. See `SPRINT_03_VALIDATION.md` and the per-task classification in `SPRINT_03_TASK_STATUS.md`.
+
+Codex ownership remains unchanged: `backend/realtime.sql`, `backend/admin-permissions.sql`, POS sale RPC integration/shift authorization, order rejection reason persistence, pickup representation, realtime architecture, isolated beta backend/config, and hosted Auth contract. Arena did not modify financial operations or contracts. Never test against the hard-coded live Supabase project. OTP frontend remains compatible with six or eight digits pending Codex confirmation of the hosted contract.
 
 Updated 2026-12-16. Scope: Arena branch `arena/9bc4be5f-baduma`; no merge/deploy.
 
